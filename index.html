@@ -35,6 +35,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Special Elite',Georgia,s
 radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(201,162,75,.2),transparent 38%),
 radial-gradient(ellipse at center,transparent 35%,#000 100%)}
 body.game .fog{opacity:1}
+body.game #ui .menu,body.game #cap{display:none}
 main{position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;padding:0}
 body.game main{display:flex}
 .wrap{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;text-align:center;background:url('inventario.jpg') center/100% 100% no-repeat;padding:0;border:0;animation:in .9s both}
@@ -113,6 +114,42 @@ h1{font:800 clamp(28px,7vw,40px)/1.1 Cinzel,serif;color:var(--gold);margin:0 0 1
 .modal.tall{width:min(100%,calc(86vh*9/16));padding:0;overflow:hidden;background:#000}
 .modal.tall h2{position:absolute;top:0;left:0;right:0;z-index:2;margin:0;padding:14px 50px 30px 16px;background:linear-gradient(rgba(0,0,0,.8),transparent);font-size:18px;pointer-events:none}
 .nasa-full video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;cursor:pointer;background:#000}
+.save-game{position:absolute;left:4%;top:78%;width:64%;height:8%;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;color:#e8dfc8;background:linear-gradient(90deg,#54201c,#1b100e);border:1px solid #a4473d;box-shadow:inset 0 0 0 2px #0b0a08,0 3px 8px #000;font:600 clamp(7px,1.2vw,11px) Cinzel,serif;letter-spacing:.12em;cursor:pointer}
+.save-game:hover{background:linear-gradient(90deg,#782f28,#2b1512);border-color:#e17a6d}
+.save-game[hidden]{display:none}
+.mbg.save-open{padding:0}
+.mbg.save-open .modal.save-mode{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;overflow:hidden;background:#000}
+.modal.save-mode::before{display:none}
+.modal.save-mode #mc{width:100%;height:100%}
+.save-screen{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
+.save-video-box{position:absolute;inset:0;background:#000}
+.save-video-box video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.save-source-mask{position:absolute;left:0;right:0;bottom:0;z-index:1;height:34%;background:linear-gradient(to bottom,rgba(5,4,4,0),rgba(5,4,4,.97) 18%,#050403 55%);opacity:0;transition:opacity .2s;pointer-events:none}
+.save-screen.choice-visible .save-source-mask{opacity:1}
+.save-copy{position:absolute;inset:0;z-index:2;padding:0;text-align:center;pointer-events:none}
+.save-copy[hidden],.save-copy [hidden]{display:none}
+.save-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 24px;color:var(--ink);background:rgba(0,0,0,.86);border:1px solid #a4473d;font:16px/1.5 Georgia,serif;pointer-events:auto}
+.save-loading:empty{display:none}
+.save-copy p{margin:0;color:var(--ink);font:clamp(16px,2vw,24px)/1.7 Georgia,serif;letter-spacing:.06em}
+.save-copy h2{margin:0;color:var(--ink);font:clamp(16px,2vw,24px)/1.7 Georgia,serif;letter-spacing:.06em}
+.save-question{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:grid;place-content:center;gap:16px;width:min(90vw,460px);padding:clamp(16px,3vh,28px);text-align:center;background:#050403;border:1px solid #a4473d;box-shadow:0 12px 35px rgba(0,0,0,.7);pointer-events:auto}
+.save-question[hidden]{display:none}
+.save-options{display:flex;justify-content:center;gap:12px}
+.save-choice.btn{padding:8px 22px;font-size:14px}
+.save-farewell{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:18px;padding:clamp(24px,7vw,80px);text-align:center;background:rgba(43,7,11,.88);backdrop-filter:blur(10px) saturate(.8);animation:save-fade-in 1.2s ease both;pointer-events:auto}
+.save-farewell[hidden]{display:none}
+.save-farewell h2{font:800 clamp(24px,4vw,42px)/1.25 Cinzel,serif;color:#f3e4db;text-shadow:0 2px 16px rgba(201,100,80,.35)}
+.save-ending{max-width:760px;color:#f0dfd7!important}
+.save-fin.btn{justify-self:center;margin-top:8px;padding:8px 32px;color:#f3e5df;background:#51171b;border:1px solid #a4473d;box-shadow:0 0 18px rgba(201,100,100,.18);font:800 13px Georgia,serif;letter-spacing:.2em}
+.save-fin.btn:hover{background:#70232a;color:#fff5f0}
+.save-status{font:600 12px/1.5 Cinzel,serif!important;color:#d69a8f!important;letter-spacing:.14em!important}
+.save-audio-status{position:absolute;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));font:12px/1.4 Georgia,serif!important;color:#c16a60!important;pointer-events:none}
+@keyframes save-fade-in{from{opacity:0;backdrop-filter:blur(0);background:rgba(43,7,11,0)}to{opacity:1;backdrop-filter:blur(10px) saturate(.8);background:rgba(43,7,11,.88)}}
+@media(max-width:640px){
+ .save-question{bottom:calc(10% + env(safe-area-inset-bottom,0px))}
+ .save-farewell{padding:24px}
+ .save-game{font-size:7px;letter-spacing:.08em}
+}
 </style>
 </head>
 <body>
@@ -134,6 +171,7 @@ h1{font:800 clamp(28px,7vw,40px)/1.1 Cinzel,serif;color:var(--gold);margin:0 0 1
 <div class="slot" data-k="tesoro"><img class="portrait" src="clear.jpg" alt="Claire"><span class="char">CLAIRE</span><b>TESOROS</b></div>
 <div class="slot" data-k="final"><img class="portrait" src="cris.png" alt="Chris"><span class="char">CHRIS</span><b>LO QUE NOS ESPERA</b></div>
 </div>
+<button class="save-game" id="saveGame" hidden>▣ HAS VISTO TODO · GUARDAR PARTIDA ▸</button>
 </div></main>
 
 <div class="mbg" id="mbg"><div class="modal" id="modal"><button class="x" id="x" aria-label="Cerrar">✕</button><div id="mc"></div></div></div>
@@ -241,24 +279,25 @@ addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('mouseover',e=>{if(e.target.closest('.mi,.btn,.slot'))snd(480,.04,'square',.025)});
-$('#back').onclick=()=>{started=false;paused=false;cardsShown=false;document.body.classList.remove('game');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('rv'));mbg.classList.remove('on');stopKel();v.currentTime=0;play();setMenu(false);$('#skip').hidden=false};
+$('#back').onclick=()=>{started=false;paused=false;cardsShown=false;document.body.classList.remove('game');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('rv'));mbg.classList.remove('on','save-open');stopKel();stopSave();v.currentTime=0;play();setMenu(false);$('#skip').hidden=false};
 
 /* ---------- Maletín ---------- */
 let pts=0;const seen=new Set();
-const add=k=>{if(!seen.has(k)){seen.add(k);pts+=1000;$('#pts').textContent=pts.toLocaleString('es-PE');document.querySelector('[data-k='+k+']').classList.add('done')}};
+const add=k=>{if(!seen.has(k)){seen.add(k);pts+=1000;$('#pts').textContent=pts.toLocaleString('es-PE');document.querySelector('[data-k='+k+']').classList.add('done');if(seen.size===4)$('#saveGame').hidden=false}};
 function type(el,txt,sp=28){el.textContent='';let i=0;const t=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},sp)}
 const carta=['Forastera, he recorrido muchos pueblos y encontrado muchas cosas raras, pero nada tan valioso como tú.','Esta página es mi pequeña tienda para ti: sin monstruos, sin Ganados, solo cosas que quiero que sepas.','Gracias por ser mi persona favorita. Contigo cada día es una misión que quiero repetir.'];
 const razones=['Tu risa vale más que cualquier tesoro del juego.','Contigo hasta un día difícil se siente como una zona segura.','Eres mi mejor aliada en cualquier misión.','Me encanta cómo te ilusionas con las cosas pequeñas.','Siempre me haces querer ser mejor.','Eres la única que haría que quisiera volver a jugar mil veces.'];
 let ri=0;const mbg=$('#mbg'),mc=$('#mc');
 function openItem(k){
- mbg.classList.add('on');add(k);snd(300,.08);stopCall();stopKel();$('#modal').classList.remove('wide','tall');
+ mbg.classList.remove('save-open');mbg.classList.add('on');add(k);snd(300,.08);stopCall();stopKel();stopSave();$('#modal').classList.remove('wide','tall','save-mode');
  if(k==='carta'){startCall()}
  if(k==='archivo'){mc.innerHTML='<h2>Como todo inició</h2><div class="confidential-video"><video src="kelconfidencial.mp4" controls playsinline preload="metadata" poster="ada.jpg"></video></div><p class="archive-description">Así comenzó todo: un momento sencillo que guardo con mucho cariño.</p>'}
  if(k==='tesoro'){mc.innerHTML='<h2>Tesoros 💎</h2><div class="treasure" id="tr"></div><button class="btn" id="nx">Otro tesoro</button>';
   const go=()=>{$('#tr').textContent='💎 '+razones[ri%razones.length];ri++};go();$('#nx').onclick=go}
  if(k==='final'){$('#modal').classList.add('tall');mc.innerHTML='<h2>Lo que nos espera ✨</h2><div class="nasa-full"><video id="nasaV" src="nasa.mp4" muted autoplay loop playsinline preload="auto"></video></div>';startKel()}}
 document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>openItem(s.dataset.k));
-const close=()=>{stopCall();stopKel();mbg.classList.remove('on')};$('#x').onclick=close;mbg.onclick=e=>{if(e.target===mbg)close()};
+const close=()=>{stopCall();stopKel();stopSave();mbg.classList.remove('on','save-open')};$('#x').onclick=close;mbg.onclick=e=>{if(e.target===mbg)close()};
+$('#saveGame').onclick=openSave;
 
 /* ================= LLAMADA DE LEON (carta sellada) =================
    EDITA AQUÍ EL TEXTO: cada línea es {de:'Leon'|'Hunnigan', t:'lo que dice'}.
@@ -330,6 +369,73 @@ function startKel(){
  const q=kelAudio.play();if(q)q.catch(()=>{});     // suena al instante, justo cuando sale el video
 }
 function stopKel(){kelAudio.pause();try{kelAudio.currentTime=0}catch(e){}}
+
+/* ===== Sonido de fondo de la interfaz de guardado ===== */
+const saveAudio=new Audio('savetheme.mp3');
+saveAudio.loop=true;saveAudio.preload='auto';saveAudio.volume=.75;
+function openSave(){
+ stopCall();stopKel();stopSave();
+ $('#modal').classList.remove('wide','tall');
+ $('#modal').classList.add('save-mode');
+ mbg.classList.add('on','save-open');
+ mc.innerHTML='<div class="save-screen"><div class="save-video-box"><video id="saveV" src="guardar.mp4" muted autoplay playsinline preload="auto"></video></div><div class="save-source-mask" aria-hidden="true"></div><div class="save-copy"><div class="save-loading" id="saveLoading" aria-live="polite"></div><div class="save-question" id="saveQuestion" hidden><p>¿Guardar partida?</p><div class="save-options"><button class="btn save-choice" id="saveYes">▶ Sí</button><button class="btn save-choice" id="saveNo">No</button></div></div><div class="save-farewell" id="saveFarewell" hidden><p class="save-status" id="saveStatus">Partida guardada: Nuestra historia</p><h2 id="saveThanks">Gracias por cada aventura, Vicky.</h2><p class="save-ending" id="saveEnding">La partida llega a su fin, pero nuestra historia apenas comienza. Te quiero muchísimo, mi peleona. ❤️</p><button class="btn save-fin" id="saveFin">FIN</button></div><p class="save-audio-status" id="saveAudioStatus" aria-live="polite"></p></div></div>';
+ startSave();
+}
+function startSave(){
+ const saveVideo=$('#saveV');
+ const saveScreen=$('.save-screen');
+ let saveChoiceShown=false;
+ const showSaveError=message=>{
+  $('#saveStatus').textContent=message;
+  $('#saveThanks').hidden=true;
+  $('#saveEnding').hidden=true;
+  $('#saveFarewell').hidden=false;
+ };
+ $('#saveFin').onclick=close;
+ saveVideo.ontimeupdate=()=>{
+  if(!saveChoiceShown&&saveVideo.currentTime>=2.5){
+   saveVideo.pause();
+   saveChoiceShown=true;
+   saveScreen.classList.add('choice-visible');
+   $('#saveLoading').hidden=true;
+   $('#saveQuestion').hidden=false;
+  }
+ };
+ $('#saveYes').onclick=()=>{
+  $('#saveQuestion').hidden=true;
+  saveScreen.classList.remove('choice-visible');
+  saveVideo.currentTime=Math.max(saveVideo.currentTime,2.7);
+  const videoPlay=saveVideo.play();
+  if(videoPlay)videoPlay.catch(()=>{
+   saveVideo.controls=true;
+   showSaveError('Pulsa reproducir para continuar.');
+  });
+ };
+ $('#saveNo').onclick=close;
+ saveVideo.onended=()=>{
+  $('#saveLoading').hidden=true;
+  $('#saveStatus').textContent='Partida guardada: Nuestra historia';
+  $('#saveThanks').hidden=false;
+  $('#saveEnding').hidden=false;
+  $('#saveFarewell').hidden=false;
+ };
+ saveVideo.onerror=()=>{
+  showSaveError('No se pudo reproducir guardar.mp4.');
+ };
+ const videoPlay=saveVideo.play();
+ if(videoPlay)videoPlay.catch(()=>{
+  saveVideo.controls=true;
+  showSaveError('Pulsa reproducir para ver la secuencia.');
+ });
+ saveAudio.currentTime=0;
+ const audioPlay=saveAudio.play();
+ if(audioPlay)audioPlay.catch(()=>{$('#saveAudioStatus').textContent='No se pudo reproducir savetheme.mp3.'});
+}
+function stopSave(){
+ saveAudio.pause();saveAudio.currentTime=0;
+ const saveVideo=$('#saveV');
+ if(saveVideo){saveVideo.pause();saveVideo.currentTime=0}
+}
 </script>
 </body>
 </html>
