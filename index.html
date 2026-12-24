@@ -286,7 +286,7 @@ let pts=0;const seen=new Set();
 const add=k=>{if(!seen.has(k)){seen.add(k);pts+=1000;$('#pts').textContent=pts.toLocaleString('es-PE');document.querySelector('[data-k='+k+']').classList.add('done');if(seen.size===4)$('#saveGame').hidden=false}};
 function type(el,txt,sp=28){el.textContent='';let i=0;const t=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},sp)}
 const carta=['Forastera, he recorrido muchos pueblos y encontrado muchas cosas raras, pero nada tan valioso como tú.','Esta página es mi pequeña tienda para ti: sin monstruos, sin Ganados, solo cosas que quiero que sepas.','Gracias por ser mi persona favorita. Contigo cada día es una misión que quiero repetir.'];
-const razones=['Tu risa vale más que cualquier tesoro del juego.','Contigo hasta un día difícil se siente como una zona segura.','Eres mi mejor aliada en cualquier misión.','Me encanta cómo te ilusionas con las cosas pequeñas.','Siempre me haces querer ser mejor.','Eres la única que haría que quisiera volver a jugar mil veces.'];
+const razones=['Peleona: porque no hay nada como pelear contigo, ¿o no?','Comprensiva: entiendes todo y siempre escuchas lo que me pasa.','Empática: entiendes incluso cuando es difícil hablar de las cosas.','Mágica: con esos ojos tan preciosos me hipnotizaste.','Tú: eres la combinación de todos los rasgos perfectos, hecha persona.'];
 let ri=0;const mbg=$('#mbg'),mc=$('#mc');
 function openItem(k){
  mbg.classList.remove('save-open');mbg.classList.add('on');add(k);snd(300,.08);stopCall();stopKel();stopSave();$('#modal').classList.remove('wide','tall','save-mode');
