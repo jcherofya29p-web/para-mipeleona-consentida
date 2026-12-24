@@ -106,6 +106,13 @@ h1{font:800 clamp(28px,7vw,40px)/1.1 Cinzel,serif;color:var(--gold);margin:0 0 1
 .cdx-txt{color:#f2efe2;font-size:clamp(16px,3.6vw,24px);letter-spacing:.07em;line-height:1.4;text-shadow:0 2px 4px #000;min-height:2.8em}
 .cdx-ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font:600 11px Cinzel,serif;color:var(--dim);letter-spacing:.1em}
 @media(max-width:520px){.cdx-top{grid-template-columns:1fr 1fr}.cdx-rack{display:none}.cdx-name{font-size:17px}}
+.nasa video{max-height:min(52vh,430px);cursor:pointer}
+#bExit,#bExit.dodging{white-space:nowrap}
+.menu:not(.on) #bExit,.menu:not(.on) #bExit.dodging{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.modal.tall::before,.modal.tall::after{display:none!important}
+.modal.tall{width:min(100%,calc(86vh*9/16));padding:0;overflow:hidden;background:#000}
+.modal.tall h2{position:absolute;top:0;left:0;right:0;z-index:2;margin:0;padding:14px 50px 30px 16px;background:linear-gradient(rgba(0,0,0,.8),transparent);font-size:18px;pointer-events:none}
+.nasa-full video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;cursor:pointer;background:#000}
 </style>
 </head>
 <body>
@@ -122,8 +129,8 @@ h1{font:800 clamp(28px,7vw,40px)/1.1 Cinzel,serif;color:var(--gold);margin:0 0 1
 <h1>MALETÍN</h1>
 <p class="sub">Abre cada objeto, forastera. Todo es tuyo.</p>
 <div class="case" id="case">
-<div class="slot" data-k="carta"><img class="portrait" src="lion.jpg" alt="Leon"><span class="char">LEON</span><b>CARTA SELLADA</b></div>
 <div class="slot" data-k="archivo"><img class="portrait" src="ada.jpg" alt="Ada"><span class="char">ADA</span><b>ARCHIVO CONFIDENCIAL</b></div>
+<div class="slot" data-k="carta"><img class="portrait" src="lion.jpg" alt="Leon"><span class="char">LEON</span><b>CARTA SELLADA</b></div>
 <div class="slot" data-k="tesoro"><img class="portrait" src="clear.jpg" alt="Claire"><span class="char">CLAIRE</span><b>TESOROS</b></div>
 <div class="slot" data-k="final"><img class="portrait" src="cris.png" alt="Chris"><span class="char">CHRIS</span><b>LO QUE NOS ESPERA</b></div>
 </div>
@@ -145,15 +152,7 @@ function setMenu(on){
  menuOn=on;
  $('#menu').classList.toggle('on',on);
  $('#skip').hidden=on||started;
- if(on){
-  const exit=$('#bExit');
-  exit.classList.remove('dodging');
-  exit.style.left='';
-  exit.style.top='';
-  exit.textContent='SALIR';
-  exitIndex=0;
-  exitAnchor=null;
- }
+ resetExit();
 }
 function play(){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=false})}
 play();
@@ -183,28 +182,46 @@ function showCards(){
 $('#bStart').onclick=start;
 const exitMessages=['DI QUE SÍII','¿ESTÁS SEGURA?','NO TE ARREPENTIRÁS','PENSALO BIEN','NI LO INTENTES','QUÉDATE CONMIGO','SÍIII, POR FAVOR'];
 let exitIndex=0,exitAnchor=null;
-function dodgeExit(){
+function cbOrigin(el){let a=el.parentElement;while(a&&a!==document.documentElement){const s=getComputedStyle(a);if(s.transform!=='none'||s.perspective!=='none'||s.filter!=='none'||/transform|perspective|filter/.test(s.willChange)){const r=a.getBoundingClientRect();return{left:r.left+a.clientLeft,top:r.top+a.clientTop}}a=a.parentElement}return{left:0,top:0}}
+let exitPH=null;
+function resetExit(){
  const b=$('#bExit');
- b.classList.add('dodging');
+ b.classList.remove('dodging');b.style.left='';b.style.top='';b.textContent='SALIR';
+ exitIndex=0;exitAnchor=null;
+ if(exitPH){exitPH.remove();exitPH=null}
+}
+function dodgeExit(){
+ if(!menuOn)return;
+ const b=$('#bExit');
+ if(!b.classList.contains('dodging')){
+  // hueco invisible: los otros dos botones no se mueven
+  exitPH=b.cloneNode(false);exitPH.removeAttribute('id');exitPH.textContent='SALIR';
+  exitPH.style.visibility='hidden';exitPH.style.pointerEvents='none';exitPH.tabIndex=-1;exitPH.setAttribute('aria-hidden','true');
+  b.parentNode.insertBefore(exitPH,b);
+  b.classList.add('dodging');
+ }
  exitIndex=(exitIndex+1)%exitMessages.length;
  b.textContent=exitMessages[exitIndex];
- const rect=b.getBoundingClientRect();
- if(!exitAnchor){
-  exitAnchor={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+ const uiRect=$('#ui').getBoundingClientRect(),org=cbOrigin(b),pad=12;
+ const bw=Math.ceil(b.offsetWidth),bh=Math.ceil(b.offsetHeight);
+ const others=[$('#bStart'),$('#bLife')].map(e=>e.getBoundingClientRect());
+ const U={l:Math.min(...others.map(r=>r.left)),t:Math.min(...others.map(r=>r.top)),r:Math.max(...others.map(r=>r.right)),b:Math.max(...others.map(r=>r.bottom))};
+ const gap=14,cx=(U.l+U.r)/2,cy=(U.t+U.b)/2,Rx=(U.r-U.l)/2+bw/2+gap,Ry=(U.b-U.t)/2+bh/2+gap;
+ const minX=Math.max(uiRect.left,0)+pad,maxX=Math.min(uiRect.right,innerWidth)-bw-pad;
+ const minY=Math.max(uiRect.top,0)+pad,maxY=Math.min(uiRect.bottom,innerHeight)-bh-pad;
+ const hit=(x,y)=>others.some(r=>x<r.right+8&&x+bw>r.left-8&&y<r.bottom+8&&y+bh>r.top-8);
+ const cl=(v,a,b2)=>Math.max(a,Math.min(v,Math.max(a,b2)));
+ let best=null;
+ // gira alrededor de INICIAR / MI VIDA, siempre fuera de ellos y dentro de la interfaz
+ for(let k=0;k<24&&!best;k++){
+  const ang=(exitIndex*45+30+k*15)*Math.PI/180;
+  const x=cl(cx+Math.max(-1,Math.min(1,Math.cos(ang)*1.6))*Rx-bw/2,minX,maxX);
+  const y=cl(cy+Math.max(-1,Math.min(1,Math.sin(ang)*1.6))*Ry-bh/2,minY,maxY);
+  if(!hit(x,y))best={x,y};
  }
- const uiRect=$('#ui').getBoundingClientRect();
- const pad=12;
- const bw=Math.ceil(b.offsetWidth);
- const bh=Math.ceil(b.offsetHeight);
- const angle=(exitIndex*45+30)*Math.PI/180;
- const horizontalRadius=Math.min(36,uiRect.width*.06);
- const verticalRadius=Math.min(12,uiRect.height*.02);
- let x=exitAnchor.x-bw/2+Math.cos(angle)*horizontalRadius;
- let y=exitAnchor.y-bh/2+Math.sin(angle)*verticalRadius;
- x=Math.max(uiRect.left+pad,Math.min(x,uiRect.right-bw-pad));
- y=Math.max(uiRect.top+pad,Math.min(y,uiRect.bottom-bh-pad));
- b.style.left=(x-uiRect.left)+'px';
- b.style.top=(y-uiRect.top)+'px';
+ if(!best)best={x:minX,y:minY};
+ b.style.left=(best.x-org.left)+'px';
+ b.style.top=(best.y-org.top)+'px';
  snd(620,.07,'square',.04);
  say(exitMessages[exitIndex]+' 💗');
 }
@@ -224,7 +241,7 @@ addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('mouseover',e=>{if(e.target.closest('.mi,.btn,.slot'))snd(480,.04,'square',.025)});
-$('#back').onclick=()=>{started=false;paused=false;cardsShown=false;document.body.classList.remove('game');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('rv'));mbg.classList.remove('on');v.currentTime=0;play();setMenu(false);$('#skip').hidden=false};
+$('#back').onclick=()=>{started=false;paused=false;cardsShown=false;document.body.classList.remove('game');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('rv'));mbg.classList.remove('on');stopKel();v.currentTime=0;play();setMenu(false);$('#skip').hidden=false};
 
 /* ---------- Maletín ---------- */
 let pts=0;const seen=new Set();
@@ -234,14 +251,14 @@ const carta=['Forastera, he recorrido muchos pueblos y encontrado muchas cosas r
 const razones=['Tu risa vale más que cualquier tesoro del juego.','Contigo hasta un día difícil se siente como una zona segura.','Eres mi mejor aliada en cualquier misión.','Me encanta cómo te ilusionas con las cosas pequeñas.','Siempre me haces querer ser mejor.','Eres la única que haría que quisiera volver a jugar mil veces.'];
 let ri=0;const mbg=$('#mbg'),mc=$('#mc');
 function openItem(k){
- mbg.classList.add('on');add(k);snd(300,.08);stopCall();$('#modal').classList.remove('wide');
+ mbg.classList.add('on');add(k);snd(300,.08);stopCall();stopKel();$('#modal').classList.remove('wide','tall');
  if(k==='carta'){startCall()}
  if(k==='archivo'){mc.innerHTML='<h2>Como todo inició</h2><div class="confidential-video"><video src="kelconfidencial.mp4" controls playsinline preload="metadata" poster="ada.jpg"></video></div><p class="archive-description">Así comenzó todo: un momento sencillo que guardo con mucho cariño.</p>'}
  if(k==='tesoro'){mc.innerHTML='<h2>Tesoros 💎</h2><div class="treasure" id="tr"></div><button class="btn" id="nx">Otro tesoro</button>';
   const go=()=>{$('#tr').textContent='💎 '+razones[ri%razones.length];ri++};go();$('#nx').onclick=go}
- if(k==='final'){mc.innerHTML='<h2>Lo que nos espera ✨</h2><p>Has abierto el maletín, forastera.</p><p>Con todo mi cariño, '+NOMBRE+': gracias por hacer de esta aventura la mejor de todas. Te amo. 💗</p><div class="sign">NUESTRA AVENTURA CONTINÚA ✦</div>'}}
+ if(k==='final'){$('#modal').classList.add('tall');mc.innerHTML='<h2>Lo que nos espera ✨</h2><div class="nasa-full"><video id="nasaV" src="nasa.mp4" muted autoplay loop playsinline preload="auto"></video></div>';startKel()}}
 document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>openItem(s.dataset.k));
-const close=()=>{stopCall();mbg.classList.remove('on')};$('#x').onclick=close;mbg.onclick=e=>{if(e.target===mbg)close()};
+const close=()=>{stopCall();stopKel();mbg.classList.remove('on')};$('#x').onclick=close;mbg.onclick=e=>{if(e.target===mbg)close()};
 
 /* ================= LLAMADA DE LEON (carta sellada) =================
    EDITA AQUÍ EL TEXTO: cada línea es {de:'Leon'|'Hunnigan', t:'lo que dice'}.
@@ -300,6 +317,19 @@ function endCall(){
  snd(300,.25,'sine',.05);later(()=>{$('#fW').classList.add('off');$('#fL').classList.add('off')},700);
  $('#cNext').textContent='Repetir ↺';
 }
+
+/* ===== Audio de fondo de la carta de Chris (audiokel) + video NASA sin sonido ===== */
+const kelAudio=document.createElement('audio');
+kelAudio.loop=true;kelAudio.preload='auto';kelAudio.volume=.85;
+kelAudio.innerHTML='<source src="audiokel.ogg" type="audio/ogg"><source src="audiokel.mp3" type="audio/mpeg">';
+function startKel(){
+ const nv=$('#nasaV');
+ if(nv){nv.muted=true;nv.defaultMuted=true;const p=nv.play();if(p)p.catch(()=>{});
+  nv.onclick=()=>{if(nv.paused){nv.play().catch(()=>{});kelAudio.play().catch(()=>{})}else{nv.pause();kelAudio.pause()}}}
+ try{kelAudio.currentTime=0}catch(e){}
+ const q=kelAudio.play();if(q)q.catch(()=>{});     // suena al instante, justo cuando sale el video
+}
+function stopKel(){kelAudio.pause();try{kelAudio.currentTime=0}catch(e){}}
 </script>
 </body>
 </html>
